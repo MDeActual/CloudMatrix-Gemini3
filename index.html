@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudMatrix | Human-Backed AI MSP</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Microsoft Authentication Library -->
+    <script src="https://alcdn.msftauth.net/browser/2.28.1/js/msal-browser.min.js"></script>
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="root">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="container nav-container">
+                <div class="logo">
+                    <span class="logo-icon">🛡️</span>
+                    <span class="logo-text">CloudMatrix <span class="badge">AI + HUMAN SOC</span></span>
+                </div>
+                <div class="nav-links">
+                    <a href="#pricing">Plans</a>
+                    <a href="#features">AI Data Tracer</a>
+                    <a href="#roadmap">Roadmap</a>
+                    <a href="#roi">ROI</a>
+                    <!-- Microsoft Entra Login Button -->
+                    <button id="ms-login-btn" class="btn btn-microsoft">
+                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_signin_light.svg" alt="Microsoft Logo" height="20">
+                        Sign in with Entra ID
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Secure Score Dashboard (Hidden until Login) -->
+        <section id="secure-score-dashboard" class="section-dark hidden">
+            <div class="container">
+                <div class="dashboard-header glass-header">
+                    <div class="user-welcome">
+                        <div class="avatar-circle" id="user-initials">JD</div>
+                        <div>
+                            <h3>Welcome, <span id="user-name">John Doe</span></h3>
+                            <p class="micro-text"><span id="org-name">Contoso Demo Tenant</span> • Score Analysis: <span class="status-tag warning">Action Needed</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- LEAD MAGNET CTA -->
+                    <div class="connect-cta">
+                        <p class="cta-text">Viewing Demo Data. Unlock your real-time threats & compliance gaps:</p>
+                        <button id="connect-tenant-btn" class="btn btn-microsoft btn-sm">
+                            <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_signin_light.svg" alt="Microsoft Logo" height="16" style="margin-right:8px">
+                            Sign in with your work Entra ID
+                        </button>
+                    </div>
+
+                    <button id="close-dashboard" class="btn btn-outline btn-sm close-dash-btn">Exit Demo</button>
+                </div>
+
+                <div class="score-grid">
+                    <!-- The Score Gauge -->
+                    <div class="glass-card score-card">
+                        <h4>Microsoft Secure Score</h4>
+                        <div class="gauge-container">
+                            <canvas id="secureScoreChart"></canvas>
+                            <div class="score-center">
+                                <span id="current-score">42</span>
+                                <span class="total">/ 100</span>
+                            </div>
+                        </div>
+                        <div class="score-trend">
+                            <span class="trend-down">▼ 5%</span> vs Industry Average
+                        </div>
+                        <p class="score-desc">Your tenant is vulnerable to identity attacks.</p>
+                        <button class="btn btn-accent full-width" id="auto-fix-btn">Auto-Remediate (Recommended)</button>
+                    </div>
+
+                    <!-- Top Recommendations -->
+                    <div class="glass-card recommendations-card">
+                        <h4>Top Improvement Actions</h4>
+                        <div class="action-list" id="action-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Compliance & Threat Intel -->
+                    <div class="glass-card threat-card">
+                        <div class="flex-between" style="margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.5rem;">
+                            <h4>Global Threat Feed</h4>
+                            <span class="live-badge"><span class="pulse-dot"></span> LIVE SEARCH</span>
+                        </div>
+                        
+                        <!-- Dynamic Threat Feed Container -->
+                        <div id="threat-feed-container" class="threat-feed-box">
+                            <div class="spinner-sm"></div>
+                        </div>
+                        <!-- Sources Container for Search Grounding -->
+                        <div id="threat-sources" style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 1rem;"></div>
+
+                        <!-- Architecture Check -->
+                        <div class="arch-health-box">
+                            <div class="arch-row">
+                                <span class="label">Architecture Health:</span>
+                                <span class="val danger">Risk Detected</span>
+                            </div>
+                            <p class="micro-detail">⚠ Client-Side logic detected. Missing <strong>Azure API Management</strong>.</p>
+                        </div>
+
+                        <h5 class="subsection-title" style="margin-top:1rem; margin-bottom:0.5rem; font-size:0.9rem; color:var(--text-muted);">Compliance Frameworks</h5>
+                        <!-- Dynamic Compliance Section -->
+                        <div class="compliance-list" id="compliance-container">
+                            <!-- Populated by JS based on framework data -->
+                        </div>
+                        
+                        <!-- Add Framework UI -->
+                        <div style="display:flex; gap:0.5rem; margin-bottom: 1rem;">
+                            <input type="text" id="framework-input" placeholder="Add Framework (e.g. SOC 2) or Industry..." style="flex:1; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:white; padding:0.4rem; border-radius:4px; font-size:0.85rem;">
+                            <button id="btn-add-framework" class="btn btn-outline btn-sm" title="AI Analyze & Add">✨ Add</button>
+                        </div>
+
+                        
+                        <!-- New Generator Button -->
+                        <button id="btn-gen-plan" class="btn btn-secondary btn-sm full-width" style="margin-top: 0.5rem; margin-bottom: 0.5rem; border-style: dashed;">
+                             ⚡ Generate Infrastructure Roadmap
+                        </button>
+
+                        <div class="human-cta">
+                            <p>Gaps in Law 25 or PCI? Talk to a Human GRC Expert.</p>
+                            <button class="btn btn-outline btn-sm full-width">Book Compliance Review</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEW: Score Trend Chart -->
+                <div class="glass-card" style="margin-top: 1.5rem;">
+                    <div class="flex-between" style="margin-bottom: 1rem;">
+                        <h4>Secure Score Trend (30 Days)</h4>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">
+                            <span style="color: var(--success); font-weight: bold; margin-right: 5px;">▲ 12 pts</span> Since last month
+                        </div>
+                    </div>
+                    <div style="height: 250px; width: 100%;">
+                        <canvas id="scoreTrendChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Hero Section: Discovery Stage -->
+        <header class="hero" id="main-hero">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <div class="pill-badge">✨ Free Microsoft Security Assessment</div>
+                    <h1>Secure Your Tenant. <br><span class="gradient-text">Control Your AI Data.</span></h1>
+                    <p>Don't fly blind. Sign in with <strong>Entra ID</strong> to instantly visualize your Microsoft Secure Score, identify active threats via Graph API, and see how your <strong>Purview</strong> data is shaping AI results.</p>
+                    
+                    <div class="scanner-box">
+                        <label>Or start with an Autonomous Public Scan:</label>
+                        <div class="input-group">
+                            <input type="text" id="domain-input" placeholder="company.com" />
+                            <button id="scan-btn" class="btn btn-accent">Check AI & Security Risk</button>
+                        </div>
+                        <p class="micro-text">Analyzes DNS, Exposed Ports, and <strong style="color:var(--accent)">AI Data Leakage</strong>.</p>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="glass-card scanner-result hidden" id="scanner-result">
+                        <div class="scan-header">
+                            <div class="spinner" id="scan-spinner"></div>
+                            <h3 id="scan-status">Initializing Deep Scan...</h3>
+                        </div>
+                        <div id="scan-metrics" class="hidden">
+                            <div class="metric-row">
+                                <span>Public Exposure Score</span>
+                                <div class="progress-bar"><div class="fill" style="width: 65%; background: #ff4757;"></div></div>
+                                <span class="score-val">High Risk</span>
+                            </div>
+                            <div class="metric-row">
+                                <span>Purview Data Trace</span>
+                                <span class="status-tag warning" id="purview-tag">Exposed</span>
+                            </div>
+                            <div class="metric-row">
+                                <span>AI GEO Sentiment</span>
+                                <span class="status-tag warning" id="geo-tag">Negative Sentiment</span>
+                            </div>
+                            <div class="ai-insight">
+                                <strong>🤖 Agent Insight:</strong>
+                                <p id="ai-scan-insight">Analyzing digital footprint...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Value Prop Visual -->
+                    <div class="hero-badges" id="hero-badges">
+                        <div class="floating-badge delay-1">🛡️ Microsoft Graph Integrated</div>
+                        <div class="floating-badge delay-2">👁️ Purview Data Tracing</div>
+                        <div class="floating-badge delay-3">🚀 Instant Secure Score</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Intelligent Marketplace (Pricing Tiers) -->
+        <section id="pricing" class="section-light">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Autonomous IT + Human Expertise</h2>
+                    <p>We don't just automate. We escalate to humans when it matters.</p>
+                </div>
+                <div class="grid-3 pricing-grid">
+                    <!-- Starter Tier -->
+                    <div class="pricing-card">
+                        <div class="card-header">
+                            <h3>Starter</h3>
+                            <div class="price">$29<span>/user/mo</span></div>
+                            <p>The Essentials Foundation</p>
+                        </div>
+                        <ul class="feature-list">
+                            <li><strong>M365 Business Standard</strong></li>
+                            <li>✅ Automated Onboarding</li>
+                            <li>✅ Weekly Security Scorecard</li>
+                            <li>✅ Chat Support (AI)</li>
+                            <li>❌ Human SOC Escalation</li>
+                        </ul>
+                        <button class="btn btn-outline full-width plan-select" data-plan="Starter">Deploy Starter</button>
+                    </div>
+
+                    <!-- Pro Tier (Hero) -->
+                    <div class="pricing-card popular">
+                        <div class="popular-tag">Best Value</div>
+                        <div class="card-header">
+                            <h3>Pro Automation</h3>
+                            <div class="price">$49<span>/user/mo</span></div>
+                            <p>Secure Growth Engine</p>
+                        </div>
+                        <ul class="feature-list">
+                            <li><strong>M365 Business Premium</strong></li>
+                            <li>✅ <strong>Defender XDR (Business)</strong></li>
+                            <li>✅ Intune Device Hardening</li>
+                            <li>✅ <strong>Daily</strong> Security Scorecard</li>
+                            <li>✅ 8am-5pm Human Support</li>
+                        </ul>
+                        <button class="btn btn-accent full-width plan-select" data-plan="Pro">Deploy Pro</button>
+                    </div>
+
+                    <!-- Enterprise Tier -->
+                    <div class="pricing-card">
+                        <div class="card-header">
+                            <h3>Enterprise SOC</h3>
+                            <div class="price">$79<span>/user/mo</span></div>
+                            <p>Autonomous + Human SOS</p>
+                        </div>
+                        <ul class="feature-list">
+                            <li><strong>M365 E3 + Security</strong></li>
+                            <li>✅ <strong>Defender XDR + Sentinel</strong></li>
+                            <li>✅ Real-time SIEM/SOAR</li>
+                            <li>✅ Full "Agentic" Management</li>
+                            <li>✅ <strong>24/7 Human SOC Team</strong></li>
+                        </ul>
+                        <button class="btn btn-outline full-width plan-select" data-plan="Enterprise">Deploy Enterprise</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Detail: Purview / AI GEO Monitor -->
+        <section id="features" class="section-dark">
+            <div class="container feature-split">
+                <div class="feature-text">
+                    <div class="pill-badge">Data Governance & AI</div>
+                    <h2>Purview Data Tracer & AI GEO</h2>
+                    <p>How is your company data influencing AI? We use <strong>Microsoft Purview</strong> to classify your data, then trace how that data appears in public AI models (AI GEO).</p>
+                    <ul class="check-list">
+                        <li><strong>DLP-to-Web Tracing:</strong> Track if data labeled "Confidential" in your tenant is appearing in public datasets.</li>
+                        <li><strong>AI Sentiment Analysis:</strong> Monitor how LLMs perceive your brand based on your digital exhaust.</li>
+                        <li><strong>Generative Optimization:</strong> Adjust your public footprint to ensure AI Agents recommend <em>your</em> business.</li>
+                    </ul>
+                </div>
+                <div class="feature-visual">
+                    <div class="monitor-ui">
+                        <div class="monitor-header">🟢 Purview Data Trace: Active</div>
+                        <div class="monitor-row">
+                            <span>Purview Label: "Public"</span>
+                            <span class="status-ok">Safe for AI Ingestion</span>
+                        </div>
+                        <div class="monitor-row">
+                            <span>Purview Label: "Internal"</span>
+                            <span class="status-warn">Detected in Common Crawl</span>
+                        </div>
+                        <div class="monitor-row">
+                            <span>AI GEO Sentiment</span>
+                            <span class="status-ok">Positive (88%)</span>
+                        </div>
+                        <div class="monitor-row">
+                            <span>Data Leakage Events</span>
+                            <span class="status-ok">0 Found</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Deployment Roadmap -->
+        <section id="roadmap" class="section-light">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Your Security Strategy Framework</h2>
+                    <p>We transform "I.T. Chaos" into a strategic competitive advantage.</p>
+                    <button id="btn-visualize-framework" class="btn btn-accent btn-sm" style="margin-top:1rem;">
+                        ✨ Generate Executive Infographic (AI)
+                    </button>
+                </div>
+                
+                <!-- Interactive Pipeline Visualization -->
+                <div class="roadmap-pipeline">
+                    
+                    <!-- Step 1: Discovery -->
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <div class="step-num">01</div>
+                            <h4>Total Visibility</h4>
+                        </div>
+                        <div class="pipeline-body">
+                            <p class="outcome-text">"We know exactly what we have."</p>
+                            <p class="desc">We eliminate shadow IT and map your entire digital footprint so nothing is hidden.</p>
+                            <div class="tech-stack">
+                                <span>🔍 Assessment</span>
+                                <span>📊 MISA Audit</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Identity (Entra) -->
+                    <div class="pipeline-card highlight-blue">
+                        <div class="pipeline-header">
+                            <div class="step-num">02</div>
+                            <h4>Work Anywhere</h4>
+                        </div>
+                        <div class="pipeline-body">
+                            <p class="outcome-text">"Login safely from Starbucks."</p>
+                            <p class="desc">We enforce Single Sign-On (SSO) and MFA. If the login looks risky, we block it.</p>
+                            <div class="tech-stack highlight">
+                                <span class="icon">🆔</span>
+                                <strong>Entra ID (Identity)</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Devices (Intune) -->
+                    <div class="pipeline-card highlight-purple">
+                        <div class="pipeline-header">
+                            <div class="step-num">03</div>
+                            <h4>Device Freedom</h4>
+                        </div>
+                        <div class="pipeline-body">
+                            <p class="outcome-text">"Lost laptop? No data breach."</p>
+                            <p class="desc">We encrypt company data on any device (Mac, PC, iPhone). We wipe data remotely if lost.</p>
+                            <div class="tech-stack highlight">
+                                <span class="icon">📱</span>
+                                <strong>Intune (Endpoint)</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Defense (Defender) -->
+                    <div class="pipeline-card">
+                        <div class="pipeline-header">
+                            <div class="step-num">04</div>
+                            <h4>24/7 Protection</h4>
+                        </div>
+                        <div class="pipeline-body">
+                            <p class="outcome-text">"We sleep soundly."</p>
+                            <p class="desc">Our AI + Human SOC team monitors for hackers 24/7/365 and neutralizes threats instantly.</p>
+                            <div class="tech-stack">
+                                <span class="icon">🛡️</span>
+                                <span>Defender XDR</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: AI (Purview) -->
+                    <div class="pipeline-card highlight-cyan">
+                        <div class="pipeline-header">
+                            <div class="step-num">05</div>
+                            <h4>AI Ready</h4>
+                        </div>
+                        <div class="pipeline-body">
+                            <p class="outcome-text">"Use AI without leaking secrets."</p>
+                            <p class="desc">We label your files so you can safely use Copilot and ChatGPT without exposing sensitive data.</p>
+                            <div class="tech-stack highlight">
+                                <span class="icon">🤖</span>
+                                <strong>Purview + AI</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Container for Generated Image -->
+                <div id="framework-visual-container" class="hidden" style="margin-top:2rem; text-align:center;">
+                    <div class="glass-card" style="display:inline-block; max-width:100%;">
+                        <h4 style="margin-bottom:1rem;">Your Custom Framework Visual</h4>
+                        <div id="framework-image-output"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROI Calculator -->
+        <section id="roi" class="section-dark">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Calculate Your ROI</h2>
+                    <p>See how much you save by consolidating vendors into CloudMatrix.</p>
+                </div>
+                <div class="roi-calculator">
+                    <div class="roi-inputs">
+                        <div class="input-group-col">
+                            <label>Number of Employees</label>
+                            <input type="number" id="emp-count" value="50" min="1">
+                        </div>
+                        <div class="input-group-col">
+                            <label>Current Monthly IT Spend ($)</label>
+                            <input type="number" id="legacy-spend" value="4000" min="0">
+                        </div>
+                        <button id="calc-roi-btn" class="btn btn-accent full-width">Calculate Savings</button>
+                        
+                        <!-- AI Insight Box for ROI -->
+                        <div id="roi-ai-box" class="ai-insight hidden">
+                            <strong>💰 CFO Insight (AI):</strong>
+                            <p id="roi-ai-text">...</p>
+                        </div>
+                    </div>
+                    <div class="roi-results">
+                        <div style="height: 200px; width: 100%; margin-bottom: 2rem;">
+                            <canvas id="roiChart"></canvas>
+                        </div>
+                        <div class="roi-highlight">
+                            <span>3-Year ROI</span>
+                            <span class="value" id="roi-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer style="background: #020617; padding: 2rem; text-align: center; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.1);">
+            <p>&copy; 2024 CloudMatrix MSP. Powered by Gemini & Microsoft Graph.</p>
+        </footer>
+
+        <!-- Provisioning Modal -->
+        <div id="provision-modal" class="modal-overlay hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Deploying <span id="selected-plan-name" style="color:var(--accent)">Pro Plan</span></h4>
+                    <button id="close-modal" class="icon-btn">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="step-indicator">
+                        <span class="step active" id="step-1">1. Payment</span>
+                        <span class="step" id="step-2">2. Provisioning</span>
+                        <span class="step" id="step-3">3. Success</span>
+                    </div>
+
+                    <!-- View 1: Payment -->
+                    <div id="view-payment">
+                        <div class="credit-card-mock">
+                            <div class="card-chip"></div>
+                            <p>**** **** **** 4242</p>
+                            <div style="display:flex; justify-content:space-between; margin-top:1rem;">
+                                <span>John Doe</span>
+                                <span>12/25</span>
+                            </div>
+                        </div>
+                        <button id="confirm-payment" class="btn btn-primary full-width">Confirm & Deploy</button>
+                    </div>
+
+                    <!-- View 2: Provisioning Terminal -->
+                    <div id="view-provisioning" class="hidden">
+                        <div class="terminal-window">
+                            <div class="terminal-line" id="term-line-1">...</div>
+                            <div class="terminal-line" id="term-line-2"></div>
+                            <div class="terminal-line" id="term-line-3"></div>
+                            <div class="terminal-line" id="term-line-4"></div>
+                        </div>
+                    </div>
+
+                    <!-- View 3: Success -->
+                    <div id="view-success" class="hidden">
+                        <span class="success-icon">🎉</span>
+                        <h3>Tenant Hardened!</h3>
+                        <p style="color:var(--text-muted); margin-bottom:1.5rem;">Your environment is now compliant with CIS v8 and Law 25.</p>
+                        <button class="btn btn-secondary full-width" onclick="document.getElementById('provision-modal').classList.add('hidden')">Go to Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Sales Agent Widget -->
+        <div class="ai-agent-trigger" id="ai-trigger">
+            <div class="agent-label">Need Help?</div>
+            <div class="agent-avatar">
+                🤖
+                <div class="pulse"></div>
+            </div>
+        </div>
+
+        <div class="ai-agent-window hidden" id="ai-window">
+            <div class="agent-header">
+                <div class="agent-identity">
+                    <div class="avatar-circle" style="width:32px; height:32px; font-size:0.9rem;">AI</div>
+                    <div>
+                        <h4>CloudMatrix Agent</h4>
+                        <span class="status" id="agent-status">AI Online • Humans On-Call</span>
+                    </div>
+                </div>
+                <button class="close-agent">✕</button>
+            </div>
+            <div class="agent-body" id="chat-history">
+                <div class="message agent">
+                    <p>Hello! I'm your AI Security Architect. I can help you choose a plan, analyze screenshots of errors, or scan your tenant for compliance gaps. How can I assist?</p>
+                </div>
+            </div>
+            <div class="agent-input">
+                <!-- Image Gen Tools -->
+                <button id="btn-gen-toggle" class="icon-btn" title="Toggle Creation Mode">🎨</button>
+                <select id="gen-size-select" class="compact-select hidden" style="margin-right: 0.5rem;">
+                    <option value="1K">1K</option>
+                    <option value="2K">2K</option>
+                    <option value="4K">4K</option>
+                </select>
+                <div style="width:1px; height:24px; background:rgba(255,255,255,0.1); margin:0 8px;"></div>
+                
+                <!-- Existing Tools -->
+                <button id="btn-image-upload" class="icon-btn" title="Upload Screenshot">📷</button>
+                <button id="btn-mic" class="icon-btn">🎤</button>
+                <button id="btn-live-call" class="icon-btn">📞</button>
+                
+                <input type="file" id="image-input" accept="image/*" style="display: none;">
+                <input type="text" id="chat-input" placeholder="Ask CloudMatrix...">
+                <button id="send-chat" class="icon-btn">➤</button>
+            </div>
+        </div>
+
+        <!-- Compliance Plan Modal -->
+        <div id="compliance-modal" class="modal-overlay hidden">
+            <div class="modal-content" style="width: 700px; max-height: 80vh; overflow-y: auto;">
+                <div class="modal-header">
+                    <h4>Generated Compliance Roadmap</h4>
+                    <button id="close-comp-modal" class="icon-btn">✕</button>
+                </div>
+                <div class="modal-body compliance-checklist" id="comp-plan-content">
+                    <!-- Content from AI -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script type="module" src="index.tsx"></script>
+</body>
+</html>
