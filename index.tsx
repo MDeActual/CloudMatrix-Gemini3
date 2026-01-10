@@ -1,8 +1,7 @@
-
-
 import { GoogleGenAI, LiveServerMessage, Modality, Blob as GenAIBlob, Type } from "@google/genai";
 
 // Fix for "Cannot find name 'Chart'" error
+// Safely declare Chart to avoid TS errors, but check existence at runtime
 declare var Chart: any;
 
 // Initialize AI Client
@@ -156,9 +155,9 @@ const renderCompliance = () => {
 // BEFORE they reach the LLM or any logging system.
 const maskWithAI = async (text: string) => {
     try {
-        // Use Lite for fast masking
+        // Use Flash for standard, reliable processing
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-lite',
+            model: 'gemini-2.5-flash',
             contents: {
                 parts: [
                     { text: `System Role: You are a Data Loss Prevention (DLP) engine adhering to Quebec Law 25.
@@ -202,7 +201,7 @@ const renderThreatFeed = async (industry: string = "Financial Services") => {
             }
         });
 
-        const rawText = response.text.replace(/```json|```/g, '').trim();
+        const rawText = (response.text || '').replace(/```json|```/g, '').trim();
         let threats;
         try {
              threats = JSON.parse(rawText);
@@ -373,16 +372,17 @@ btnVisualizeFramework?.addEventListener('click', async () => {
         // Create fresh instance with selected key
         const genAi = new GoogleGenAI({ apiKey: process.env.API_KEY });
         
+        // Updated Prompt to be Explicit about Technical Components
         const prompt = `Create a futuristic, high-tech isometric infographic for a 5-step Cybersecurity Roadmap.
         
-        Steps to visualize in a connected pipeline:
+        Steps to visualize in a connected pipeline with distinct stations:
         1. Discovery (Magnifying glass icon) - "Visibility"
-        2. Identity (Shield icon) - "Access Control"
-        3. Devices (Laptop icon) - "Endpoint Protection"
-        4. Defense (Radar icon) - "24/7 SOC"
-        5. AI Governance (Brain icon) - "Data Safety"
+        2. Identity (Shield icon) - "Entra ID Policies"
+        3. Devices (Laptop icon) - "Intune Hardening"
+        4. Defense (Radar icon) - "24/7 Threat Response"
+        5. AI Governance (Brain icon) - "Purview Compliance"
         
-        Style: Neon Cyan and Blue colors on a dark background. Sleek, professional, 3D elements.
+        Style: Neon Cyan and Blue colors on a dark background. Sleek, professional, 3D elements. Connect them with glowing data lines.
         `;
 
         const response = await genAi.models.generateContent({
@@ -481,6 +481,12 @@ closeDashboardBtn?.addEventListener('click', () => {
 });
 
 function renderSecureScore(score: number) {
+    // Check if Chart is available
+    if (typeof Chart === 'undefined') {
+        console.error("Chart.js not loaded");
+        return;
+    }
+
     if (scoreChart) scoreChart.destroy();
     
     scoreChart = new Chart(secureScoreCanvas, {
@@ -507,6 +513,8 @@ function renderSecureScore(score: number) {
 // NEW: Trend Chart Rendering
 const renderTrendChart = () => {
     if (!scoreTrendCanvas) return;
+    if (typeof Chart === 'undefined') return;
+
     if (trendChart) trendChart.destroy();
 
     // Mock 30-day history
@@ -594,9 +602,9 @@ scanBtn?.addEventListener('click', async () => {
     
     try {
         // We explicitly request PII to demonstrate the masking capability
-        // Use Lite for Fast Response
+        // Use Flash for standard response
         const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash-lite',
+            model: 'gemini-2.5-flash',
             contents: `Generate a fake security finding about exposed credentials for admin@${domain} and a credit card ending in 4242. Max 15 words.`,
         });
 
@@ -651,27 +659,29 @@ roiBtn?.addEventListener('click', async () => {
 
     if (roiChart) roiChart.destroy();
     
-    roiChart = new Chart(roiChartCanvas, {
-        type: 'bar',
-        data: {
-            labels: ['Legacy IT Cost', 'CloudMatrix Cost', 'Value Generated'],
-            datasets: [{
-                label: '3-Year Financial Impact',
-                data: [currentSpend * 36, threeYearCost, automationValue],
-                backgroundColor: ['#ef4444', '#0ea5e9', '#10b981'],
-                borderWidth: 0,
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#94a3b8' } },
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+    if (typeof Chart !== 'undefined') {
+        roiChart = new Chart(roiChartCanvas, {
+            type: 'bar',
+            data: {
+                labels: ['Legacy IT Cost', 'CloudMatrix Cost', 'Value Generated'],
+                datasets: [{
+                    label: '3-Year Financial Impact',
+                    data: [currentSpend * 36, threeYearCost, automationValue],
+                    backgroundColor: ['#ef4444', '#0ea5e9', '#10b981'],
+                    borderWidth: 0,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#94a3b8' } },
+                    x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                }
             }
-        }
-    });
+        });
+    }
 
     if (roiAiBox) roiAiBox.classList.remove('hidden');
     if (roiAiText) roiAiText.innerText = "Analyzing financial leverage opportunities...";
@@ -975,7 +985,29 @@ function createBlob(data: Float32Array): GenAIBlob {
   };
 }
 
+const stopLiveCall = () => {
+    if (liveSession) {
+        liveSession.then((s: any) => s.close());
+        liveSession = null;
+    }
+    if (liveInputContext) {
+        liveInputContext.close();
+        liveInputContext = null;
+    }
+    if (liveAudioContext) {
+        liveAudioContext.close();
+        liveAudioContext = null;
+    }
+    if (agentStatus) {
+        agentStatus.innerText = "AI Online • Humans On-Call";
+        agentStatus.style.color = "var(--success)";
+    }
+};
+
 const startLiveCall = async () => {
+    // Ensure previous session is cleaned up
+    stopLiveCall();
+
     if (agentStatus) agentStatus.innerText = "Connecting to Gemini Live...";
     
     liveInputContext = new (window.AudioContext || (window as any).webkitAudioContext)({sampleRate: 16000});
@@ -1073,25 +1105,6 @@ const startLiveCall = async () => {
     }
 };
 
-const stopLiveCall = () => {
-    if (liveSession) {
-        liveSession.then((s: any) => s.close());
-        liveSession = null;
-    }
-    if (liveInputContext) {
-        liveInputContext.close();
-        liveInputContext = null;
-    }
-    if (liveAudioContext) {
-        liveAudioContext.close();
-        liveAudioContext = null;
-    }
-    if (agentStatus) {
-        agentStatus.innerText = "AI Online • Humans On-Call";
-        agentStatus.style.color = "var(--success)";
-    }
-};
-
 let isLive = false;
 btnLiveCall?.addEventListener('click', () => {
     if (!isLive) {
@@ -1120,21 +1133,10 @@ sendChatBtn?.addEventListener('click', async () => {
         appendMessage(text, 'user');
         
         // 2. Check API Key (Mandatory for gemini-3-pro-image-preview)
+        // Race condition mitigation: assume success then fail gracefully if 404
         const hasKey = await (window as any).aistudio.hasSelectedApiKey();
         if (!hasKey) {
-            const btnId = `key-btn-${Date.now()}`;
-            const div = document.createElement('div');
-            div.className = 'message agent';
-            div.innerHTML = `<p>High-quality image generation (Nano Banana Pro) requires a paid API key from a billing-enabled project.</p>
-                             <button id="${btnId}" class="btn btn-sm btn-primary" style="margin-top:0.5rem">Select API Key</button>
-                             <p class="micro-text"><a href="https://ai.google.dev/gemini-api/docs/billing" target="_blank">Billing Documentation</a></p>`;
-            chatHistory?.appendChild(div);
-            chatHistory!.scrollTop = chatHistory!.scrollHeight;
-            
-            document.getElementById(btnId)?.addEventListener('click', async () => {
-               await (window as any).aistudio.openSelectKey();
-            });
-            return;
+            await (window as any).aistudio.openSelectKey();
         }
 
         // 3. Loading State
@@ -1147,7 +1149,7 @@ sendChatBtn?.addEventListener('click', async () => {
         chatHistory!.scrollTop = chatHistory!.scrollHeight;
 
         try {
-            // 4. Create Fresh Instance with updated key
+            // 4. Create Fresh Instance to ensure key is picked up
             const genAi = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
             // 5. Call Model
@@ -1192,10 +1194,10 @@ sendChatBtn?.addEventListener('click', async () => {
         } catch (e: any) {
              loadingDiv.remove();
              console.error(e);
-             // Check for key expiration/invalidity
+             // Check for key expiration/invalidity - "Requested entity was not found" usually means key not set/valid for this model
              if (e.message && (e.message.includes("Requested entity was not found") || e.message.includes("404"))) {
-                 (window as any).aistudio.openSelectKey(); // Prompt re-selection
-                 appendMessage("API Key session invalid. Please select your key again.", 'agent');
+                 (window as any).aistudio.openSelectKey(); 
+                 appendMessage("API Key session invalid or model access denied. Please select your key again.", 'agent');
              } else {
                  appendMessage("Generation failed. " + (e.message || "Unknown error"), 'agent');
              }

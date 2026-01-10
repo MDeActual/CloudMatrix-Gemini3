@@ -3,16 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CloudMatrix | Human-Backed AI MSP</title>
-    <link rel="stylesheet" href="style.css">
+    <title>CloudMatrix | Intelligent Security</title>
     <!-- Microsoft Authentication Library -->
     <script src="https://alcdn.msftauth.net/browser/2.28.1/js/msal-browser.min.js"></script>
     <!-- Chart.js for Data Visualization -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Fonts -->
+    <!-- Inter Font (Apple-like) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 <script type="importmap">
 {
@@ -21,551 +20,1059 @@
   }
 }
 </script>
+<style>
+/* 
+   Theme: Premium Titanium & Glass 
+   Inspiration: Modern Apple / Jony Ive / Industrial Design
+*/
+
+:root {
+    /* Core Palette - Deep, Rich, Dark */
+    --bg-body: #000000;
+    --bg-surface: #111111;
+    --bg-surface-glass: rgba(28, 28, 30, 0.65);
+    
+    /* Text */
+    --text-primary: #F5F5F7; /* Apple White */
+    --text-secondary: #86868B; /* Apple Grey */
+    --text-tertiary: #515155;
+    
+    /* Accents - Sophisticated, not Neon */
+    --accent-blue: #2997FF;
+    --accent-purple: #BF5AF2;
+    --accent-green: #30D158;
+    --accent-orange: #FF9F0A;
+    --accent-red: #FF453A;
+    
+    /* Structural */
+    --border-light: rgba(255, 255, 255, 0.12);
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --glass-blur: blur(20px);
+    --radius-sm: 8px;
+    --radius-md: 18px; /* Squircle-ish */
+    --radius-lg: 28px;
+    --shadow-subtle: 0 10px 30px -10px rgba(0,0,0,0.5);
+    
+    /* Gradient */
+    --gradient-hero: linear-gradient(180deg, rgba(41, 151, 255, 0.15) 0%, rgba(0,0,0,0) 100%);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* --- Typography --- */
+h1 { font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+h2 { font-weight: 600; letter-spacing: -0.02em; font-size: 2.5rem; }
+h3 { font-weight: 500; letter-spacing: -0.01em; }
+p { color: var(--text-secondary); font-weight: 400; }
+
+/* --- Navigation --- */
+.navbar {
+    position: fixed;
+    top: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.nav-content {
+    background: rgba(22, 22, 23, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    padding: 0.75rem 1.5rem;
+    border-radius: 100px;
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -0.02em; }
+.logo-icon { font-size: 1.2rem; }
+
+.nav-center a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+.nav-center a:hover { color: var(--text-primary); }
+
+.btn-primary-glass {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+}
+.btn-primary-glass:hover { background: rgba(255,255,255,0.2); }
+
+/* --- Hero Section --- */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 120px;
+    background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000000 60%);
+    position: relative;
+    overflow: hidden;
+}
+
+.pill-announcement {
+    border: 1px solid var(--border-light);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.03);
+}
+.new-badge {
+    color: var(--accent-blue);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+}
+
+.hero-title {
+    font-size: 5rem; /* Massive */
+    background: linear-gradient(180deg, #FFFFFF 0%, #A1A1AA 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1.5rem;
+}
+
+.hero-subtitle {
+    font-size: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto 3rem auto;
+    line-height: 1.4;
+}
+
+.hero-input-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.glass-input-wrapper {
+    display: flex;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border-light);
+    padding: 4px;
+    border-radius: 100px;
+    backdrop-filter: blur(10px);
+}
+
+.glass-input-wrapper input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 0 20px;
+    color: white;
+    font-size: 1rem;
+    outline: none;
+}
+
+.btn-hero {
+    background: white;
+    color: black;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+.btn-hero:hover { transform: scale(1.02); }
+.btn-hero:active { transform: scale(0.98); }
+
+.micro-text {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 12px;
+}
+.lead-magnet-hint {
+    color: var(--accent-blue);
+    margin-left: 6px;
+}
+
+/* --- Hero Visual Stage (The Scanner) --- */
+.hero-visual-stage {
+    margin-top: 4rem;
+    perspective: 1000px;
+}
+
+.glass-device {
+    width: 500px;
+    background: #151516;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    box-shadow: 0 50px 100px -20px rgba(0,0,0,0.7);
+    transform: rotateX(10deg);
+    transition: transform 0.5s ease;
+    overflow: hidden;
+}
+.glass-device:hover { transform: rotateX(0deg) scale(1.02); }
+
+.device-header {
+    background: rgba(255,255,255,0.05);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+.traffic-lights { display: flex; gap: 6px; }
+.traffic-lights span { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+.traffic-lights span:nth-child(1) { background: #FF5F56; }
+.traffic-lights span:nth-child(2) { background: #FFBD2E; }
+.traffic-lights span:nth-child(3) { background: #27C93F; }
+
+.device-title {
+    position: absolute; left: 0; right: 0; text-align: center;
+    font-size: 0.8rem; font-weight: 500; color: var(--text-tertiary);
+}
+
+.device-body { padding: 24px; text-align: left; }
+
+.metric-block { margin-bottom: 20px; }
+.metric-label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px; }
+.ios-progress {
+    height: 6px; background: #333; border-radius: 10px; overflow: hidden;
+}
+.fill { height: 100%; border-radius: 10px; transition: width 1s ease; background: var(--accent-red); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.metric-tile { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; }
+.status-pill {
+    font-size: 0.75rem; font-weight: 600; display: inline-block; margin-top: 4px;
+}
+.status-pill.warning { color: var(--accent-orange); }
+.status-pill.success { color: var(--accent-green); }
+
+.ai-insight-box {
+    margin-top: 20px; padding: 12px; background: rgba(41, 151, 255, 0.1);
+    border-radius: 12px; display: flex; gap: 10px; font-size: 0.85rem; color: var(--accent-blue);
+}
+
+/* Spinner */
+.spinner-container { padding: 40px; display: flex; justify-content: center; }
+.apple-spinner {
+    width: 24px; height: 24px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+.spinner {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+.spinner-sm {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+    margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Dashboard (Bento Grid) --- */
+.dashboard-container {
+    background: #000;
+    min-height: 100vh;
+    padding: 100px 2rem 4rem 2rem;
+}
+
+.dashboard-shell { max-width: 1200px; margin: 0 auto; }
+
+.dashboard-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 2rem;
+}
+.user-profile { display: flex; gap: 12px; align-items: center; }
+.avatar-circle { width: 40px; height: 40px; background: #333; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: white; }
+.user-info h3 { font-size: 1.2rem; }
+.user-info p { font-size: 0.85rem; color: var(--text-secondary); }
+.toolbar-actions { display: flex; align-items: center; gap: 1rem; }
+.connect-badge {
+    background: rgba(255, 159, 10, 0.15); color: var(--accent-orange);
+    padding: 4px 12px; border-radius: 100px; font-size: 0.8rem; font-weight: 500;
+    display: flex; gap: 6px; align-items: center;
+}
+.arch-badge {
+    background: rgba(239, 68, 68, 0.15); color: var(--accent-red);
+    padding: 4px 12px; border-radius: 100px; font-size: 0.8rem; font-weight: 500;
+    display: flex; gap: 6px; align-items: center;
+}
+.status-dot { width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.status-dot.warning { color: var(--accent-orange); }
+
+.btn-text { background: none; border: none; color: var(--accent-blue); cursor: pointer; font-weight: 500; }
+.btn-icon { background: rgba(255,255,255,0.1); border:none; width: 32px; height: 32px; border-radius: 50%; color: white; cursor: pointer; }
+
+/* Bento Grid System */
+.bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 300px); /* Fixed height rows */
+    gap: 20px;
+}
+
+.bento-card {
+    background: #111; /* Titanium-ish */
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+.bento-card:hover { border-color: rgba(255,255,255,0.25); }
+
+/* Bento Spans */
+.score-main { grid-column: span 1; grid-row: span 1; }
+.trend-wide { grid-column: span 2; grid-row: span 1; }
+.recommendations { grid-column: span 1; grid-row: span 2; } /* Tall */
+.threats { grid-column: span 2; grid-row: span 1; }
+.compliance { grid-column: span 2; grid-row: span 1; }
+
+.card-label {
+    text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; 
+    font-weight: 600; color: var(--text-tertiary); margin-bottom: 12px;
+}
+
+/* Score Card Inner */
+.score-display { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.score-ring-container { position: relative; height: 120px; display: flex; justify-content: center; }
+.score-absolute { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+#current-score { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+.total { font-size: 0.8rem; color: var(--text-tertiary); }
+.trend-indicator { font-size: 0.8rem; font-weight: 500; }
+.trend-indicator.negative { color: var(--accent-red); }
+.btn-action { width: 100%; background: var(--accent-blue); border: none; color: white; padding: 8px; border-radius: 8px; margin-top: 12px; cursor: pointer; }
+
+/* Trend Chart */
+.card-header-flex { display: flex; justify-content: space-between; align-items: center; }
+.trend-pill { font-size: 0.8rem; padding: 2px 8px; border-radius: 4px; background: rgba(48, 209, 88, 0.1); color: var(--accent-green); }
+.live-dot { width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 10px var(--accent-green); }
+.chart-wrapper { flex: 1; position: relative; width: 100%; height: 100%; }
+
+/* Recommendations */
+.action-list { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.action-item {
+    background: #1c1c1e; padding: 12px; border-radius: 12px; border: 1px solid var(--border-subtle);
+}
+.action-text h5 { font-size: 0.85rem; margin-bottom: 4px; }
+.action-impact { font-size: 0.75rem; color: var(--accent-green); }
+.action-fix-btn { float: right; font-size: 0.75rem; padding: 4px 10px; background: #333; color: white; border: none; border-radius: 100px; cursor: pointer; }
+
+/* Compliance */
+.compliance-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.comp-row {
+    background: #1c1c1e; padding: 8px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;
+}
+.comp-link { color: var(--text-secondary); text-decoration: none; }
+.comp-link:hover { color: var(--accent-blue); text-decoration: underline; }
+.comp-val { font-weight: 600; }
+.comp-bar-bg { flex:1; height: 4px; background: #333; margin: 0 8px; border-radius: 2px; }
+.comp-bar-fill { height: 100%; border-radius: 2px; }
+
+.input-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.input-row input { flex: 1; background: #1c1c1e; border: none; padding: 8px; border-radius: 6px; color: white; outline: none; border: 1px solid transparent; }
+.input-row input:focus { border-color: var(--accent-blue); }
+.btn-icon-sm { width: 30px; background: #333; color: white; border: none; border-radius: 6px; cursor: pointer; }
+.btn-subtle { background: rgba(255,255,255,0.1); color: white; border: none; padding: 8px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 0.85rem; margin-top: 8px; }
+.btn-subtle:hover { background: rgba(255,255,255,0.15); }
+
+/* Threat Scroll */
+.threat-scroll { height: 160px; overflow-y: auto; padding-right: 4px; }
+.threat-feed-item {
+    padding: 12px; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 12px;
+}
+.feed-icon-box { 
+    font-size: 1.2rem; width: 40px; height: 40px; border-radius: 8px; 
+    display: flex; align-items: center; justify-content: center; 
+}
+.feed-title { font-size: 0.85rem; font-weight: 500; margin: 4px 0 0 0; }
+.feed-header { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.feed-severity { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
+.feed-time { font-size: 0.7rem; color: var(--text-secondary); margin-left: auto; }
+.source-citation { font-size: 0.75rem; color: var(--text-secondary); margin-top: 10px; border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+
+/* --- Sections Generic --- */
+.section-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 100px 2rem;
+}
+.section-gray { background: #0a0a0a; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); width: 100%; max-width: 100%; }
+.section-title { text-align: center; margin-bottom: 60px; }
+.section-title h2 { font-size: 3rem; margin-bottom: 16px; }
+.section-title p { font-size: 1.25rem; max-width: 600px; margin: 0 auto; }
+
+/* --- Features Bento --- */
+.feature-bento {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+}
+.bento-card.large { grid-column: span 2; display: flex; align-items: center; }
+.bento-card.large .card-content { flex: 1; }
+.bento-card.large .card-visual { flex: 1; }
+
+.card-content h3 { font-size: 1.5rem; margin-bottom: 8px; color: var(--text-primary); }
+.card-content p { color: var(--text-secondary); }
+
+.data-trace-ui { background: #000; border-radius: 12px; padding: 20px; border: 1px solid var(--border-subtle); }
+.trace-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+.trace-row .label { color: var(--text-secondary); }
+.trace-row .val.safe { color: var(--accent-green); }
+
+/* --- Roadmap Pipeline --- */
+.roadmap-wrapper { display: flex; justify-content: center; padding: 40px 0; overflow-x: auto; }
+.roadmap-pipeline { display: flex; align-items: center; gap: 0; min-width: max-content; }
+.pipeline-card { 
+    background: #111; border: 1px solid var(--border-light); border-radius: 16px; 
+    padding: 24px; width: 200px; text-align: center; position: relative;
+    transition: transform 0.3s, border-color 0.3s;
+}
+.pipeline-card:hover { transform: translateY(-10px); border-color: var(--accent-blue); z-index: 10; }
+.phase-badge { 
+    font-size: 0.7rem; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 8px; 
+}
+.tech-badge {
+    background: rgba(255,255,255,0.05); border-radius: 4px; padding: 4px 8px;
+    font-size: 0.7rem; color: var(--text-secondary); margin: 8px auto; width: fit-content;
+    display: flex; align-items: center; gap: 4px; opacity: 0.6; transition: opacity 0.3s; border: 1px solid var(--border-subtle);
+}
+.pipeline-card:hover .tech-badge { opacity: 1; color: var(--text-primary); border-color: var(--accent-blue); background: rgba(41, 151, 255, 0.1); }
+.pipeline-connector {
+    width: 40px; height: 2px; background: linear-gradient(90deg, #333 0%, var(--accent-blue) 50%, #333 100%);
+    opacity: 0.3;
+}
+
+.visual-output { margin-top: 40px; text-align: center; }
+.btn-text-action { background: none; border: none; color: var(--accent-blue); font-size: 1rem; cursor: pointer; text-decoration: underline; }
+
+/* --- Pricing Deck --- */
+.pricing-deck { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+.plan-card {
+    background: #111; border: 1px solid var(--border-light); border-radius: 20px;
+    padding: 32px; width: 300px; text-align: center;
+    transition: transform 0.2s;
+}
+.plan-card:hover { transform: translateY(-5px); }
+.plan-card.featured { border-color: var(--accent-blue); background: rgba(41, 151, 255, 0.05); transform: scale(1.05); }
+.plan-card.featured:hover { transform: scale(1.05) translateY(-5px); }
+.plan-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+.plan-price { font-size: 3rem; font-weight: 700; margin-bottom: 4px; }
+.plan-desc { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 24px; }
+.plan-features { list-style: none; text-align: left; margin-bottom: 32px; color: var(--text-secondary); }
+.plan-features li { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
+.btn-primary.full-width { width: 100%; background: white; color: black; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+/* --- ROI --- */
+.roi-shell {
+    background: #111; border-radius: 30px; padding: 60px;
+    display: flex; gap: 60px; align-items: center; border: 1px solid var(--border-light);
+}
+.section-dark { background: #050505; }
+.roi-content { flex: 1; }
+.input-row-roi { display: flex; gap: 12px; margin-bottom: 20px; }
+.input-row-roi input { background: #000; border: 1px solid var(--border-subtle); padding: 12px; color: white; border-radius: 8px; width: 100%; outline: none; }
+.input-row-roi input:focus { border-color: var(--accent-green); }
+.roi-graph { flex: 1; height: 300px; position: relative; }
+.roi-big-num { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+#roi-percent { font-size: 4rem; font-weight: 700; line-height: 1; color: var(--accent-green); }
+.text-link { color: var(--accent-blue); text-decoration: none; font-size: 0.9rem; display: inline-block; margin-top: 1rem; }
+.text-link:hover { text-decoration: underline; }
+
+/* --- Footer --- */
+footer { padding: 60px 0; border-top: 1px solid var(--border-subtle); text-align: center; color: var(--text-tertiary); font-size: 0.9rem; }
+.footer-links { display: flex; justify-content: center; gap: 24px; margin-top: 20px; }
+.footer-links a { color: var(--text-secondary); text-decoration: none; }
+
+/* --- AI Window --- */
+.ai-trigger-pill {
+    position: fixed; bottom: 30px; right: 30px;
+    background: rgba(255,255,255,0.1); backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 12px 24px; border-radius: 100px; cursor: pointer;
+    display: flex; gap: 12px; align-items: center; font-weight: 600;
+    transition: transform 0.2s; z-index: 200; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.ai-trigger-pill:hover { transform: scale(1.05); background: rgba(255,255,255,0.2); }
+
+.ai-window {
+    position: fixed; bottom: 100px; right: 30px; width: 400px; height: 600px;
+    background: rgba(28, 28, 30, 0.95); backdrop-filter: blur(40px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;
+    box-shadow: 0 40px 100px -20px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; overflow: hidden; z-index: 199;
+}
+.window-bar {
+    padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem;
+}
+.window-actions { display: flex; gap: 8px; align-items: center; }
+.status-bar-agent { background: #000; color: var(--accent-green); font-size: 0.7rem; text-align: center; padding: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.chat-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.msg { max-width: 80%; padding: 12px 16px; border-radius: 18px; font-size: 0.95rem; line-height: 1.4; }
+.msg.agent { background: #2c2c2e; border-bottom-left-radius: 4px; color: #e1e1e1; }
+.msg.user { background: var(--accent-blue); align-self: flex-end; border-bottom-right-radius: 4px; color: white; }
+.msg.user.scanning { opacity: 0.7; font-style: italic; background: rgba(41, 151, 255, 0.3); border: 1px solid var(--accent-blue); }
+
+.privacy-shield-mini {
+    font-size: 0.7rem; color: #fff; margin-top: 4px; display: flex; align-items: center; gap: 4px; opacity: 0.8;
+}
+.privacy-shield-tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; background: rgba(48, 209, 88, 0.2); color: var(--accent-green); border-radius: 6px; font-size: 0.8rem; margin-top: 8px; border: 1px solid rgba(48, 209, 88, 0.3);
+}
+
+.input-area { padding: 16px; background: rgba(0,0,0,0.2); border-top: 1px solid var(--border-subtle); }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.tool-btn { background: rgba(255,255,255,0.1); border: none; width: 32px; height: 32px; border-radius: 50%; color: white; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.tool-btn:hover { background: rgba(255,255,255,0.2); }
+.tool-btn.active-mode { background: var(--accent-purple); color: white; }
+.tool-btn.recording { animation: pulse-red 1.5s infinite; }
+
+@keyframes pulse-red {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.mini-select {
+    background: #333; color: white; border: 1px solid var(--border-subtle); border-radius: 4px; font-size: 0.8rem; outline: none;
+}
+
+.text-entry { display: flex; gap: 8px; }
+.text-entry input { flex: 1; background: #1c1c1e; border: none; padding: 12px; border-radius: 100px; color: white; outline: none; padding-left: 16px; }
+.send-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-blue); border: none; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.send-btn:hover { transform: scale(1.05); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .bento-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .bento-card { grid-column: span 1 !important; grid-row: span 1 !important; min-height: 300px; }
+    .hero-title { font-size: 3rem; }
+    .glass-device { width: 100%; transform: none; margin-top: 40px; }
+    .hero { padding-top: 100px; height: auto; }
+    .roadmap-pipeline { flex-direction: column; }
+    .pipeline-connector { width: 2px; height: 40px; background: linear-gradient(180deg, #333 0%, var(--accent-blue) 50%, #333 100%); }
+    .ai-window { width: 100%; height: 100%; bottom: 0; right: 0; border-radius: 0; }
+}
+
+/* Modal Basic */
+.hidden { display: none !important; }
+.modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(10px); z-index: 500; display: flex; justify-content: center; align-items: center; }
+.modal-surface { background: #1c1c1e; width: 400px; border-radius: 24px; overflow: hidden; border: 1px solid var(--border-light); }
+.modal-surface.large { width: 700px; height: 80vh; max-height: 800px; }
+.modal-top { padding: 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; }
+.modal-body-content { padding: 30px; }
+.scrollable { overflow-y: auto; height: calc(100% - 70px); }
+.close-btn { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+.step-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; }
+.dot { width: 8px; height: 8px; background: #333; border-radius: 50%; }
+.dot.active { background: white; }
+.payment-card-visual { background: linear-gradient(135deg, #333, #000); border-radius: 12px; padding: 20px; height: 140px; margin-bottom: 20px; border: 1px solid var(--border-light); position: relative; }
+.card-digits { position: absolute; bottom: 20px; left: 20px; font-family: monospace; font-size: 1.2rem; letter-spacing: 2px; }
+.check-circle { font-size: 4rem; color: var(--accent-green); margin-bottom: 16px; }
+.center-txt { text-align: center; }
+.error { color: var(--accent-red); font-size: 0.9rem; }
+</style>
 </head>
 <body>
     <div id="root">
-        <!-- Navigation -->
+        <!-- Navigation: Floating Glass Pill -->
         <nav class="navbar">
-            <div class="container nav-container">
+            <div class="nav-content">
                 <div class="logo">
                     <span class="logo-icon">🛡️</span>
-                    <span class="logo-text">CloudMatrix <span class="badge">AI + HUMAN SOC</span></span>
+                    <span class="logo-text">CloudMatrix</span>
                 </div>
-                <div class="nav-links">
+                <div class="nav-center">
                     <a href="#pricing">Plans</a>
-                    <a href="#features">AI Data Tracer</a>
+                    <a href="#features">Intelligence</a>
                     <a href="#roadmap">Roadmap</a>
-                    <a href="#roi">ROI</a>
+                </div>
+                <div class="nav-right">
                     <!-- Microsoft Entra Login Button -->
-                    <button id="ms-login-btn" class="btn btn-microsoft">
-                        <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_signin_light.svg" alt="Microsoft Logo" height="20">
-                        Sign in with Entra ID
+                    <button id="ms-login-btn" class="btn btn-primary-glass">
+                        <svg width="16" height="16" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right:8px"><path d="M10 0H0V10H10V0Z" fill="#F25022"/><path d="M21 0H11V10H21V0Z" fill="#7FBA00"/><path d="M10 11H0V21H10V11Z" fill="#00A4EF"/><path d="M21 11H11V21H21V11Z" fill="#FFB900"/></svg>
+                        Sign in
                     </button>
                 </div>
             </div>
         </nav>
 
         <!-- Secure Score Dashboard (Hidden until Login) -->
-        <section id="secure-score-dashboard" class="section-dark hidden">
-            <div class="container">
-                <div class="dashboard-header glass-header">
-                    <div class="user-welcome">
+        <section id="secure-score-dashboard" class="dashboard-container hidden">
+            <div class="dashboard-shell">
+                <div class="dashboard-toolbar">
+                    <div class="user-profile">
                         <div class="avatar-circle" id="user-initials">JD</div>
-                        <div>
-                            <h3>Welcome, <span id="user-name">John Doe</span></h3>
-                            <p class="micro-text"><span id="org-name">Contoso Demo Tenant</span> • Score Analysis: <span class="status-tag warning">Action Needed</span></p>
+                        <div class="user-info">
+                            <h3><span id="user-name">John Doe</span></h3>
+                            <p id="org-name">Contoso Demo Tenant</p>
                         </div>
                     </div>
                     
-                    <!-- LEAD MAGNET CTA -->
-                    <div class="connect-cta">
-                        <p class="cta-text">Viewing Demo Data. Unlock your real-time threats & compliance gaps:</p>
-                        <button id="connect-tenant-btn" class="btn btn-microsoft btn-sm">
-                            <img src="https://learn.microsoft.com/en-us/entra/identity-platform/media/howto-add-branding-in-apps/ms-symbollockup_signin_light.svg" alt="Microsoft Logo" height="16" style="margin-right:8px">
-                            Sign in with your work Entra ID
+                    <div class="toolbar-actions">
+                        <div class="connect-badge">
+                            <span class="status-dot warning"></span>
+                            <span>Demo Data Active</span>
+                        </div>
+                        <div class="arch-badge warning" title="Backend Required for Compliance">
+                            <span class="status-dot warning"></span>
+                            <span>Frontend Prototype</span>
+                        </div>
+                        <button id="connect-tenant-btn" class="btn btn-text">
+                            Connect Tenant
                         </button>
+                        <button id="close-dashboard" class="btn btn-icon">✕</button>
                     </div>
-
-                    <button id="close-dashboard" class="btn btn-outline btn-sm close-dash-btn">Exit Demo</button>
                 </div>
 
-                <div class="score-grid">
-                    <!-- The Score Gauge -->
-                    <div class="glass-card score-card">
-                        <h4>Microsoft Secure Score</h4>
-                        <div class="gauge-container">
-                            <canvas id="secureScoreChart"></canvas>
-                            <div class="score-center">
-                                <span id="current-score">42</span>
-                                <span class="total">/ 100</span>
+                <!-- Bento Grid Layout -->
+                <div class="bento-grid">
+                    <!-- Main Score Card (Large) -->
+                    <div class="bento-card score-main">
+                        <div class="card-label">Security Posture</div>
+                        <div class="score-display">
+                            <div class="score-ring-container">
+                                <canvas id="secureScoreChart"></canvas>
+                                <div class="score-absolute">
+                                    <span id="current-score">42</span>
+                                    <span class="total">/ 100</span>
+                                </div>
+                            </div>
+                            <div class="score-context">
+                                <div class="trend-indicator negative">
+                                    ▼ 5% vs Industry
+                                </div>
+                                <p>Identity safeguards recommended.</p>
+                                <button class="btn btn-action" id="auto-fix-btn">Auto-Remediate</button>
                             </div>
                         </div>
-                        <div class="score-trend">
-                            <span class="trend-down">▼ 5%</span> vs Industry Average
-                        </div>
-                        <p class="score-desc">Your tenant is vulnerable to identity attacks.</p>
-                        <button class="btn btn-accent full-width" id="auto-fix-btn">Auto-Remediate (Recommended)</button>
                     </div>
 
-                    <!-- Top Recommendations -->
-                    <div class="glass-card recommendations-card">
-                        <h4>Top Improvement Actions</h4>
+                    <!-- Trend Chart (Wide) -->
+                    <div class="bento-card trend-wide">
+                        <div class="card-header-flex">
+                            <div class="card-label">30-Day Velocity</div>
+                            <div class="trend-pill positive">▲ 12 pts</div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="scoreTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations (Tall) -->
+                    <div class="bento-card recommendations">
+                        <div class="card-label">Impact Actions</div>
                         <div class="action-list" id="action-list">
                             <!-- Populated by JS -->
                         </div>
                     </div>
 
-                    <!-- Compliance & Threat Intel -->
-                    <div class="glass-card threat-card">
-                        <div class="flex-between" style="margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.5rem;">
-                            <h4>Global Threat Feed</h4>
-                            <span class="live-badge"><span class="pulse-dot"></span> LIVE SEARCH</span>
+                    <!-- Threat Feed -->
+                    <div class="bento-card threats">
+                        <div class="card-header-flex">
+                            <div class="card-label">Intelligence Feed</div>
+                            <span class="live-dot"></span>
                         </div>
-                        
-                        <!-- Dynamic Threat Feed Container -->
-                        <div id="threat-feed-container" class="threat-feed-box">
+                        <div id="threat-feed-container" class="threat-scroll">
                             <div class="spinner-sm"></div>
                         </div>
-                        <!-- Sources Container for Search Grounding -->
-                        <div id="threat-sources" style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 1rem;"></div>
+                        <!-- Search Grounding Citations -->
+                        <div id="threat-sources" class="source-citation"></div>
+                    </div>
 
-                        <!-- Architecture Check -->
-                        <div class="arch-health-box">
-                            <div class="arch-row">
-                                <span class="label">Architecture Health:</span>
-                                <span class="val danger">Risk Detected</span>
-                            </div>
-                            <p class="micro-detail">⚠ Client-Side logic detected. Missing <strong>Azure API Management</strong>.</p>
+                    <!-- Compliance -->
+                    <div class="bento-card compliance">
+                        <div class="card-label">Compliance Frameworks</div>
+                        <div class="compliance-list" id="compliance-container"></div>
+                        <div class="input-row">
+                            <input type="text" id="framework-input" placeholder="Add Framework (e.g. SOC 2)...">
+                            <button id="btn-add-framework" class="btn btn-icon-sm">+</button>
                         </div>
-
-                        <h5 class="subsection-title" style="margin-top:1rem; margin-bottom:0.5rem; font-size:0.9rem; color:var(--text-muted);">Compliance Frameworks</h5>
-                        <!-- Dynamic Compliance Section -->
-                        <div class="compliance-list" id="compliance-container">
-                            <!-- Populated by JS based on framework data -->
-                        </div>
-                        
-                        <!-- Add Framework UI -->
-                        <div style="display:flex; gap:0.5rem; margin-bottom: 1rem;">
-                            <input type="text" id="framework-input" placeholder="Add Framework (e.g. SOC 2) or Industry..." style="flex:1; background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); color:white; padding:0.4rem; border-radius:4px; font-size:0.85rem;">
-                            <button id="btn-add-framework" class="btn btn-outline btn-sm" title="AI Analyze & Add">✨ Add</button>
-                        </div>
-
-                        
-                        <!-- New Generator Button -->
-                        <button id="btn-gen-plan" class="btn btn-secondary btn-sm full-width" style="margin-top: 0.5rem; margin-bottom: 0.5rem; border-style: dashed;">
-                             ⚡ Generate Infrastructure Roadmap
-                        </button>
-
-                        <div class="human-cta">
-                            <p>Gaps in Law 25 or PCI? Talk to a Human GRC Expert.</p>
-                            <button class="btn btn-outline btn-sm full-width">Book Compliance Review</button>
-                        </div>
+                        <button id="btn-gen-plan" class="btn btn-subtle full-width">Generate Law 25 Action Plan</button>
                     </div>
                 </div>
-
-                <!-- NEW: Score Trend Chart -->
-                <div class="glass-card" style="margin-top: 1.5rem;">
-                    <div class="flex-between" style="margin-bottom: 1rem;">
-                        <h4>Secure Score Trend (30 Days)</h4>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">
-                            <span style="color: var(--success); font-weight: bold; margin-right: 5px;">▲ 12 pts</span> Since last month
-                        </div>
-                    </div>
-                    <div style="height: 250px; width: 100%;">
-                        <canvas id="scoreTrendChart"></canvas>
-                    </div>
-                </div>
-
             </div>
         </section>
 
-        <!-- Hero Section: Discovery Stage -->
+        <!-- Hero Section: The "Apple" Product Reveal -->
         <header class="hero" id="main-hero">
-            <div class="container hero-content">
-                <div class="hero-text">
-                    <div class="pill-badge">✨ Free Microsoft Security Assessment</div>
-                    <h1>Secure Your Tenant. <br><span class="gradient-text">Control Your AI Data.</span></h1>
-                    <p>Don't fly blind. Sign in with <strong>Entra ID</strong> to instantly visualize your Microsoft Secure Score, identify active threats via Graph API, and see how your <strong>Purview</strong> data is shaping AI results.</p>
-                    
-                    <div class="scanner-box">
-                        <label>Or start with an Autonomous Public Scan:</label>
-                        <div class="input-group">
-                            <input type="text" id="domain-input" placeholder="company.com" />
-                            <button id="scan-btn" class="btn btn-accent">Check AI & Security Risk</button>
-                        </div>
-                        <p class="micro-text">Analyzes DNS, Exposed Ports, and <strong style="color:var(--accent)">AI Data Leakage</strong>.</p>
-                    </div>
+            <div class="hero-center">
+                <div class="pill-announcement">
+                    <span class="new-badge">New</span>
+                    <span>Autonomous Security is here.</span>
                 </div>
-                <div class="hero-visual">
-                    <div class="glass-card scanner-result hidden" id="scanner-result">
-                        <div class="scan-header">
-                            <div class="spinner" id="scan-spinner"></div>
-                            <h3 id="scan-status">Initializing Deep Scan...</h3>
+                <h1 class="hero-title">Security,<br>Simplified.</h1>
+                <p class="hero-subtitle">Instantly visualize risks, automate compliance, and harden your Microsoft tenant. Human expertise included.</p>
+                
+                <div class="hero-input-container">
+                    <div class="glass-input-wrapper">
+                        <input type="text" id="domain-input" placeholder="company.com" />
+                        <button id="scan-btn" class="btn btn-hero">Run Analysis</button>
+                    </div>
+                    <p class="micro-text">Checking DNS, Ports, and AI Data Leakage. <span class="lead-magnet-hint">Or sign in above for instant audit.</span></p>
+                </div>
+            </div>
+
+            <!-- The "Device" Visual -->
+            <div class="hero-visual-stage">
+                <div class="glass-device scanner-result hidden" id="scanner-result">
+                    <div class="device-header">
+                        <div class="traffic-lights">
+                            <span></span><span></span><span></span>
                         </div>
-                        <div id="scan-metrics" class="hidden">
-                            <div class="metric-row">
-                                <span>Public Exposure Score</span>
-                                <div class="progress-bar"><div class="fill" style="width: 65%; background: #ff4757;"></div></div>
-                                <span class="score-val">High Risk</span>
+                        <div class="device-title" id="scan-status">Initializing...</div>
+                    </div>
+                    <div id="scan-metrics" class="device-body hidden">
+                        <div class="metric-block">
+                            <span class="metric-label">Exposure Risk</span>
+                            <div class="ios-progress"><div class="fill" style="width: 65%;"></div></div>
+                            <span class="metric-val danger">High</span>
+                        </div>
+                        <div class="grid-2">
+                            <div class="metric-tile">
+                                <span class="metric-label">Purview</span>
+                                <span class="status-pill warning" id="purview-tag">Exposed</span>
                             </div>
-                            <div class="metric-row">
-                                <span>Purview Data Trace</span>
-                                <span class="status-tag warning" id="purview-tag">Exposed</span>
+                            <div class="metric-tile">
+                                <span class="metric-label">AI GEO</span>
+                                <span class="status-pill warning" id="geo-tag">Negative</span>
                             </div>
-                            <div class="metric-row">
-                                <span>AI GEO Sentiment</span>
-                                <span class="status-tag warning" id="geo-tag">Negative Sentiment</span>
-                            </div>
-                            <div class="ai-insight">
-                                <strong>🤖 Agent Insight:</strong>
-                                <p id="ai-scan-insight">Analyzing digital footprint...</p>
-                            </div>
+                        </div>
+                        <div class="ai-insight-box">
+                            <div class="insight-icon">✨</div>
+                            <p id="ai-scan-insight">Analysis complete.</p>
                         </div>
                     </div>
-                    
-                    <!-- Value Prop Visual -->
-                    <div class="hero-badges" id="hero-badges">
-                        <div class="floating-badge delay-1">🛡️ Microsoft Graph Integrated</div>
-                        <div class="floating-badge delay-2">👁️ Purview Data Tracing</div>
-                        <div class="floating-badge delay-3">🚀 Instant Secure Score</div>
+                    <div class="spinner-container" id="scan-spinner">
+                        <div class="apple-spinner"></div>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- Intelligent Marketplace (Pricing Tiers) -->
-        <section id="pricing" class="section-light">
-            <div class="container">
-                <div class="section-header">
-                    <h2>Autonomous IT + Human Expertise</h2>
-                    <p>We don't just automate. We escalate to humans when it matters.</p>
+        <!-- Features: Grid Layout -->
+        <section id="features" class="section-container">
+            <div class="section-title">
+                <h2>Data Governance</h2>
+                <p>Control what AI knows about you.</p>
+            </div>
+            
+            <div class="feature-bento">
+                <div class="bento-card large">
+                    <div class="card-content">
+                        <h3>Purview Data Tracer</h3>
+                        <p>We classify your data using Microsoft Purview, then trace exactly how that data appears in public AI models (Generative Engine Optimization).</p>
+                    </div>
+                    <div class="card-visual">
+                        <div class="data-trace-ui">
+                            <div class="trace-row">
+                                <span class="label">Label</span>
+                                <span class="val">Confidential</span>
+                            </div>
+                            <div class="trace-row">
+                                <span class="label">Web Exposure</span>
+                                <span class="val safe">Protected</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="grid-3 pricing-grid">
-                    <!-- Starter Tier -->
-                    <div class="pricing-card">
-                        <div class="card-header">
-                            <h3>Starter</h3>
-                            <div class="price">$29<span>/user/mo</span></div>
-                            <p>The Essentials Foundation</p>
-                        </div>
-                        <ul class="feature-list">
-                            <li><strong>M365 Business Standard</strong></li>
-                            <li>✅ Automated Onboarding</li>
-                            <li>✅ Weekly Security Scorecard</li>
-                            <li>✅ Chat Support (AI)</li>
-                            <li>❌ Human SOC Escalation</li>
-                        </ul>
-                        <button class="btn btn-outline full-width plan-select" data-plan="Starter">Deploy Starter</button>
+                <div class="bento-card">
+                    <div class="card-content">
+                        <h3>Sentiment</h3>
+                        <p>Understand how LLMs perceive your brand.</p>
                     </div>
-
-                    <!-- Pro Tier (Hero) -->
-                    <div class="pricing-card popular">
-                        <div class="popular-tag">Best Value</div>
-                        <div class="card-header">
-                            <h3>Pro Automation</h3>
-                            <div class="price">$49<span>/user/mo</span></div>
-                            <p>Secure Growth Engine</p>
-                        </div>
-                        <ul class="feature-list">
-                            <li><strong>M365 Business Premium</strong></li>
-                            <li>✅ <strong>Defender XDR (Business)</strong></li>
-                            <li>✅ Intune Device Hardening</li>
-                            <li>✅ <strong>Daily</strong> Security Scorecard</li>
-                            <li>✅ 8am-5pm Human Support</li>
-                        </ul>
-                        <button class="btn btn-accent full-width plan-select" data-plan="Pro">Deploy Pro</button>
-                    </div>
-
-                    <!-- Enterprise Tier -->
-                    <div class="pricing-card">
-                        <div class="card-header">
-                            <h3>Enterprise SOC</h3>
-                            <div class="price">$79<span>/user/mo</span></div>
-                            <p>Autonomous + Human SOS</p>
-                        </div>
-                        <ul class="feature-list">
-                            <li><strong>M365 E3 + Security</strong></li>
-                            <li>✅ <strong>Defender XDR + Sentinel</strong></li>
-                            <li>✅ Real-time SIEM/SOAR</li>
-                            <li>✅ Full "Agentic" Management</li>
-                            <li>✅ <strong>24/7 Human SOC Team</strong></li>
-                        </ul>
-                        <button class="btn btn-outline full-width plan-select" data-plan="Enterprise">Deploy Enterprise</button>
+                </div>
+                <div class="bento-card">
+                    <div class="card-content">
+                        <h3>Optimization</h3>
+                        <p>Adjust your footprint for better AI recommendations.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Features Detail: Purview / AI GEO Monitor -->
-        <section id="features" class="section-dark">
-            <div class="container feature-split">
-                <div class="feature-text">
-                    <div class="pill-badge">Data Governance & AI</div>
-                    <h2>Purview Data Tracer & AI GEO</h2>
-                    <p>How is your company data influencing AI? We use <strong>Microsoft Purview</strong> to classify your data, then trace how that data appears in public AI models (AI GEO).</p>
-                    <ul class="check-list">
-                        <li><strong>DLP-to-Web Tracing:</strong> Track if data labeled "Confidential" in your tenant is appearing in public datasets.</li>
-                        <li><strong>AI Sentiment Analysis:</strong> Monitor how LLMs perceive your brand based on your digital exhaust.</li>
-                        <li><strong>Generative Optimization:</strong> Adjust your public footprint to ensure AI Agents recommend <em>your</em> business.</li>
-                    </ul>
-                </div>
-                <div class="feature-visual">
-                    <div class="monitor-ui">
-                        <div class="monitor-header">🟢 Purview Data Trace: Active</div>
-                        <div class="monitor-row">
-                            <span>Purview Label: "Public"</span>
-                            <span class="status-ok">Safe for AI Ingestion</span>
-                        </div>
-                        <div class="monitor-row">
-                            <span>Purview Label: "Internal"</span>
-                            <span class="status-warn">Detected in Common Crawl</span>
-                        </div>
-                        <div class="monitor-row">
-                            <span>AI GEO Sentiment</span>
-                            <span class="status-ok">Positive (88%)</span>
-                        </div>
-                        <div class="monitor-row">
-                            <span>Data Leakage Events</span>
-                            <span class="status-ok">0 Found</span>
-                        </div>
-                    </div>
-                </div>
+        <!-- Roadmap Pipeline -->
+        <section id="roadmap" class="section-container section-gray">
+            <div class="section-title">
+                <h2>The Framework</h2>
+                <p>From Chaos to Compliance in 5 Steps.</p>
+                <button id="btn-visualize-framework" class="btn btn-text-action">Generate Executive Infographic ✨</button>
             </div>
-        </section>
-
-        <!-- Deployment Roadmap -->
-        <section id="roadmap" class="section-light">
-            <div class="container">
-                <div class="section-header">
-                    <h2>Your Security Strategy Framework</h2>
-                    <p>We transform "I.T. Chaos" into a strategic competitive advantage.</p>
-                    <button id="btn-visualize-framework" class="btn btn-accent btn-sm" style="margin-top:1rem;">
-                        ✨ Generate Executive Infographic (AI)
-                    </button>
-                </div>
-                
-                <!-- Interactive Pipeline Visualization -->
+            
+            <div class="roadmap-wrapper">
                 <div class="roadmap-pipeline">
+                    <!-- Phase 1 -->
+                    <div class="pipeline-card">
+                        <div class="phase-badge">Phase 01</div>
+                        <h3>Discovery</h3>
+                        <p>Full tenant visibility and risk assessment.</p>
+                    </div>
                     
-                    <!-- Step 1: Discovery -->
+                    <div class="pipeline-connector"></div>
+                    
+                    <!-- Phase 2 -->
                     <div class="pipeline-card">
-                        <div class="pipeline-header">
-                            <div class="step-num">01</div>
-                            <h4>Total Visibility</h4>
+                        <div class="phase-badge">Phase 02</div>
+                        <h3>Identity</h3>
+                        <div class="tech-badge">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" width="12"> Entra ID
                         </div>
-                        <div class="pipeline-body">
-                            <p class="outcome-text">"We know exactly what we have."</p>
-                            <p class="desc">We eliminate shadow IT and map your entire digital footprint so nothing is hidden.</p>
-                            <div class="tech-stack">
-                                <span>🔍 Assessment</span>
-                                <span>📊 MISA Audit</span>
-                            </div>
-                        </div>
+                        <p>MFA Enforcement & Conditional Access policies.</p>
                     </div>
 
-                    <!-- Step 2: Identity (Entra) -->
-                    <div class="pipeline-card highlight-blue">
-                        <div class="pipeline-header">
-                            <div class="step-num">02</div>
-                            <h4>Work Anywhere</h4>
-                        </div>
-                        <div class="pipeline-body">
-                            <p class="outcome-text">"Login safely from Starbucks."</p>
-                            <p class="desc">We enforce Single Sign-On (SSO) and MFA. If the login looks risky, we block it.</p>
-                            <div class="tech-stack highlight">
-                                <span class="icon">🆔</span>
-                                <strong>Entra ID (Identity)</strong>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="pipeline-connector"></div>
 
-                    <!-- Step 3: Devices (Intune) -->
-                    <div class="pipeline-card highlight-purple">
-                        <div class="pipeline-header">
-                            <div class="step-num">03</div>
-                            <h4>Device Freedom</h4>
-                        </div>
-                        <div class="pipeline-body">
-                            <p class="outcome-text">"Lost laptop? No data breach."</p>
-                            <p class="desc">We encrypt company data on any device (Mac, PC, iPhone). We wipe data remotely if lost.</p>
-                            <div class="tech-stack highlight">
-                                <span class="icon">📱</span>
-                                <strong>Intune (Endpoint)</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Step 4: Defense (Defender) -->
+                    <!-- Phase 3 -->
                     <div class="pipeline-card">
-                        <div class="pipeline-header">
-                            <div class="step-num">04</div>
-                            <h4>24/7 Protection</h4>
+                        <div class="phase-badge">Phase 03</div>
+                        <h3>Endpoint Hardening</h3>
+                        <div class="tech-badge">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" width="12"> Intune
                         </div>
-                        <div class="pipeline-body">
-                            <p class="outcome-text">"We sleep soundly."</p>
-                            <p class="desc">Our AI + Human SOC team monitors for hackers 24/7/365 and neutralizes threats instantly.</p>
-                            <div class="tech-stack">
-                                <span class="icon">🛡️</span>
-                                <span>Defender XDR</span>
-                            </div>
-                        </div>
+                        <p>Device compliance and patch management.</p>
                     </div>
 
-                    <!-- Step 5: AI (Purview) -->
-                    <div class="pipeline-card highlight-cyan">
-                        <div class="pipeline-header">
-                            <div class="step-num">05</div>
-                            <h4>AI Ready</h4>
-                        </div>
-                        <div class="pipeline-body">
-                            <p class="outcome-text">"Use AI without leaking secrets."</p>
-                            <p class="desc">We label your files so you can safely use Copilot and ChatGPT without exposing sensitive data.</p>
-                            <div class="tech-stack highlight">
-                                <span class="icon">🤖</span>
-                                <strong>Purview + AI</strong>
-                            </div>
-                        </div>
+                    <div class="pipeline-connector"></div>
+
+                    <!-- Phase 4 -->
+                    <div class="pipeline-card">
+                        <div class="phase-badge">Phase 04</div>
+                        <h3>Defense</h3>
+                        <div class="tech-badge">Defender XDR</div>
+                        <p>24/7 Threat Protection & Response.</p>
                     </div>
 
+                    <div class="pipeline-connector"></div>
+
+                    <!-- Phase 5 -->
+                    <div class="pipeline-card">
+                        <div class="phase-badge">Phase 05</div>
+                        <h3>AI Compliance</h3>
+                        <div class="tech-badge">Purview</div>
+                        <p>AI Governance & Data Loss Prevention.</p>
+                    </div>
                 </div>
+            </div>
+            
+            <div id="framework-visual-container" class="hidden visual-output">
+                <div id="framework-image-output"></div>
+            </div>
+        </section>
 
-                <!-- Container for Generated Image -->
-                <div id="framework-visual-container" class="hidden" style="margin-top:2rem; text-align:center;">
-                    <div class="glass-card" style="display:inline-block; max-width:100%;">
-                        <h4 style="margin-bottom:1rem;">Your Custom Framework Visual</h4>
-                        <div id="framework-image-output"></div>
-                    </div>
+        <!-- Pricing -->
+        <section id="pricing" class="section-container">
+            <div class="section-title">
+                <h2>Plans</h2>
+                <p>Autonomous capability. Human assurance.</p>
+            </div>
+            <div class="pricing-deck">
+                <div class="plan-card">
+                    <div class="plan-name">Starter</div>
+                    <div class="plan-price">$29</div>
+                    <div class="plan-desc">The Essentials Foundation</div>
+                    <ul class="plan-features">
+                        <li>M365 Business Standard</li>
+                        <li>Automated Onboarding</li>
+                    </ul>
+                    <button class="btn btn-subtle plan-select" data-plan="Starter">Select</button>
+                </div>
+                <div class="plan-card featured">
+                    <div class="plan-name">Pro Automation</div>
+                    <div class="plan-price">$49</div>
+                    <div class="plan-desc">Secure Growth Engine</div>
+                    <ul class="plan-features">
+                        <li><strong>M365 Business Premium</strong></li>
+                        <li>Defender XDR Included</li>
+                        <li>Intune Hardening</li>
+                    </ul>
+                    <button class="btn btn-primary full-width plan-select" data-plan="Pro">Select</button>
+                </div>
+                <div class="plan-card">
+                    <div class="plan-name">Enterprise SOC</div>
+                    <div class="plan-price">$79</div>
+                    <div class="plan-desc">Autonomous + Human SOS</div>
+                    <ul class="plan-features">
+                        <li>M365 E3 + Security</li>
+                        <li>Defender XDR + Sentinel</li>
+                        <li>24/7 Human SOC</li>
+                    </ul>
+                    <button class="btn btn-subtle plan-select" data-plan="Enterprise">Select</button>
                 </div>
             </div>
         </section>
 
-        <!-- ROI Calculator -->
-        <section id="roi" class="section-dark">
-            <div class="container">
-                <div class="section-header">
-                    <h2>Calculate Your ROI</h2>
-                    <p>See how much you save by consolidating vendors into CloudMatrix.</p>
-                </div>
-                <div class="roi-calculator">
-                    <div class="roi-inputs">
-                        <div class="input-group-col">
-                            <label>Number of Employees</label>
-                            <input type="number" id="emp-count" value="50" min="1">
-                        </div>
-                        <div class="input-group-col">
-                            <label>Current Monthly IT Spend ($)</label>
-                            <input type="number" id="legacy-spend" value="4000" min="0">
-                        </div>
-                        <button id="calc-roi-btn" class="btn btn-accent full-width">Calculate Savings</button>
-                        
-                        <!-- AI Insight Box for ROI -->
-                        <div id="roi-ai-box" class="ai-insight hidden">
-                            <strong>💰 CFO Insight (AI):</strong>
-                            <p id="roi-ai-text">...</p>
-                        </div>
+        <!-- ROI -->
+        <section class="section-container section-dark">
+            <div class="roi-shell">
+                <div class="roi-content">
+                    <h2>Return on Investment</h2>
+                    <div class="input-row-roi">
+                        <input type="number" id="emp-count" value="50" placeholder="Employees">
+                        <input type="number" id="legacy-spend" value="4000" placeholder="Current Spend ($)">
+                        <button id="calc-roi-btn" class="btn btn-action">Calculate</button>
                     </div>
-                    <div class="roi-results">
-                        <div style="height: 200px; width: 100%; margin-bottom: 2rem;">
-                            <canvas id="roiChart"></canvas>
-                        </div>
-                        <div class="roi-highlight">
-                            <span>3-Year ROI</span>
-                            <span class="value" id="roi-percent">0%</span>
-                        </div>
+                    <div id="roi-ai-box" class="ai-insight-clean hidden">
+                        <p id="roi-ai-text"></p>
+                    </div>
+                    <div class="link-row">
+                        <a href="#" class="text-link" download>Download Forrester TEI Study ›</a>
+                    </div>
+                </div>
+                <div class="roi-graph">
+                    <canvas id="roiChart"></canvas>
+                    <div class="roi-big-num">
+                        <span id="roi-percent">0%</span>
+                        <small>3-Year ROI</small>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- Footer -->
-        <footer style="background: #020617; padding: 2rem; text-align: center; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.1);">
-            <p>&copy; 2024 CloudMatrix MSP. Powered by Gemini & Microsoft Graph.</p>
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2024 CloudMatrix.</p>
+                <div class="footer-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Terms</a>
+                </div>
+            </div>
         </footer>
 
+        <!-- Modals & Agents -->
         <!-- Provisioning Modal -->
-        <div id="provision-modal" class="modal-overlay hidden">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4>Deploying <span id="selected-plan-name" style="color:var(--accent)">Pro Plan</span></h4>
-                    <button id="close-modal" class="icon-btn">✕</button>
+        <div id="provision-modal" class="modal-backdrop hidden">
+            <div class="modal-surface">
+                <div class="modal-top">
+                    <h4>Deploying <span id="selected-plan-name">Plan</span></h4>
+                    <button id="close-modal" class="close-btn">✕</button>
                 </div>
-                <div class="modal-body">
-                    <div class="step-indicator">
-                        <span class="step active" id="step-1">1. Payment</span>
-                        <span class="step" id="step-2">2. Provisioning</span>
-                        <span class="step" id="step-3">3. Success</span>
+                <div class="modal-body-content">
+                    <div class="step-dots">
+                        <div class="dot active" id="step-1"></div>
+                        <div class="dot" id="step-2"></div>
+                        <div class="dot" id="step-3"></div>
                     </div>
 
-                    <!-- View 1: Payment -->
                     <div id="view-payment">
-                        <div class="credit-card-mock">
-                            <div class="card-chip"></div>
-                            <p>**** **** **** 4242</p>
-                            <div style="display:flex; justify-content:space-between; margin-top:1rem;">
-                                <span>John Doe</span>
-                                <span>12/25</span>
-                            </div>
+                        <div class="payment-card-visual">
+                            <div class="card-line"></div>
+                            <div class="card-digits">•••• 4242</div>
                         </div>
-                        <button id="confirm-payment" class="btn btn-primary full-width">Confirm & Deploy</button>
+                        <button id="confirm-payment" class="btn btn-primary full-width">Confirm</button>
                     </div>
 
-                    <!-- View 2: Provisioning Terminal -->
                     <div id="view-provisioning" class="hidden">
-                        <div class="terminal-window">
-                            <div class="terminal-line" id="term-line-1">...</div>
-                            <div class="terminal-line" id="term-line-2"></div>
-                            <div class="terminal-line" id="term-line-3"></div>
-                            <div class="terminal-line" id="term-line-4"></div>
+                        <div class="console-output">
+                            <div id="term-line-1"></div>
+                            <div id="term-line-2"></div>
+                            <div id="term-line-3"></div>
+                            <div id="term-line-4"></div>
                         </div>
                     </div>
 
-                    <!-- View 3: Success -->
-                    <div id="view-success" class="hidden">
-                        <span class="success-icon">🎉</span>
-                        <h3>Tenant Hardened!</h3>
-                        <p style="color:var(--text-muted); margin-bottom:1.5rem;">Your environment is now compliant with CIS v8 and Law 25.</p>
-                        <button class="btn btn-secondary full-width" onclick="document.getElementById('provision-modal').classList.add('hidden')">Go to Dashboard</button>
+                    <div id="view-success" class="hidden center-txt">
+                        <div class="check-circle">✓</div>
+                        <h3>Hardened.</h3>
+                        <button class="btn btn-subtle" onclick="document.getElementById('provision-modal').classList.add('hidden')">Done</button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- AI Sales Agent Widget -->
-        <div class="ai-agent-trigger" id="ai-trigger">
-            <div class="agent-label">Need Help?</div>
-            <div class="agent-avatar">
-                🤖
-                <div class="pulse"></div>
+        <!-- Compliance Modal -->
+        <div id="compliance-modal" class="modal-backdrop hidden">
+            <div class="modal-surface large">
+                <div class="modal-top">
+                    <h4>Compliance Roadmap</h4>
+                    <button id="close-comp-modal" class="close-btn">✕</button>
+                </div>
+                <div class="modal-body-content scrollable" id="comp-plan-content"></div>
             </div>
         </div>
 
-        <div class="ai-agent-window hidden" id="ai-window">
-            <div class="agent-header">
-                <div class="agent-identity">
-                    <div class="avatar-circle" style="width:32px; height:32px; font-size:0.9rem;">AI</div>
-                    <div>
-                        <h4>CloudMatrix Agent</h4>
-                        <span class="status" id="agent-status">AI Online • Humans On-Call</span>
-                    </div>
-                </div>
-                <button class="close-agent">✕</button>
-            </div>
-            <div class="agent-body" id="chat-history">
-                <div class="message agent">
-                    <p>Hello! I'm your AI Security Architect. I can help you choose a plan, analyze screenshots of errors, or scan your tenant for compliance gaps. How can I assist?</p>
-                </div>
-            </div>
-            <div class="agent-input">
-                <!-- Image Gen Tools -->
-                <button id="btn-gen-toggle" class="icon-btn" title="Toggle Creation Mode">🎨</button>
-                <select id="gen-size-select" class="compact-select hidden" style="margin-right: 0.5rem;">
-                    <option value="1K">1K</option>
-                    <option value="2K">2K</option>
-                    <option value="4K">4K</option>
-                </select>
-                <div style="width:1px; height:24px; background:rgba(255,255,255,0.1); margin:0 8px;"></div>
-                
-                <!-- Existing Tools -->
-                <button id="btn-image-upload" class="icon-btn" title="Upload Screenshot">📷</button>
-                <button id="btn-mic" class="icon-btn">🎤</button>
-                <button id="btn-live-call" class="icon-btn">📞</button>
-                
-                <input type="file" id="image-input" accept="image/*" style="display: none;">
-                <input type="text" id="chat-input" placeholder="Ask CloudMatrix...">
-                <button id="send-chat" class="icon-btn">➤</button>
-            </div>
+        <!-- AI Agent -->
+        <div class="ai-trigger-pill" id="ai-trigger">
+            <span class="icon">✨</span>
+            <span>Ask AI</span>
         </div>
 
-        <!-- Compliance Plan Modal -->
-        <div id="compliance-modal" class="modal-overlay hidden">
-            <div class="modal-content" style="width: 700px; max-height: 80vh; overflow-y: auto;">
-                <div class="modal-header">
-                    <h4>Generated Compliance Roadmap</h4>
-                    <button id="close-comp-modal" class="icon-btn">✕</button>
+        <div class="ai-window hidden" id="ai-window">
+            <div class="window-bar">
+                <span>CloudMatrix Intelligence</span>
+                <div class="window-actions">
+                    <button id="btn-live-call" class="tool-btn" title="Start Voice Call">📞</button>
+                    <button class="close-agent">✕</button>
                 </div>
-                <div class="modal-body compliance-checklist" id="comp-plan-content">
-                    <!-- Content from AI -->
+            </div>
+            <div class="status-bar-agent" id="agent-status">AI Online • Humans On-Call</div>
+            <div class="chat-area" id="chat-history">
+                <div class="msg agent">
+                    <p>I am CloudMatrix Agent. I handle 90% of routine tasks instantly, but a human expert is always one click away. <br><br>
+                    I recommend <strong>Enterprise SOC</strong> for executives (24/7 Human Monitoring) mixed with <strong>Pro Automation</strong> for staff.</p>
                 </div>
+            </div>
+            <div class="input-area">
+                <div class="toolbar">
+                    <button id="btn-gen-toggle" class="tool-btn" title="Creation Mode">🎨</button>
+                    <select id="gen-size-select" class="mini-select hidden">
+                        <option value="1K">1K</option>
+                        <option value="2K">2K</option>
+                        <option value="4K">4K</option>
+                    </select>
+                    <button id="btn-image-upload" class="tool-btn" title="Upload Screenshot">📷</button>
+                    <button id="btn-mic" class="tool-btn" title="Voice Input">🎤</button>
+                </div>
+                <div class="text-entry">
+                    <input type="text" id="chat-input" placeholder="Ask about security threats...">
+                    <button id="send-chat" class="send-btn">↑</button>
+                </div>
+                <input type="file" id="image-input" accept="image/*" hidden>
             </div>
         </div>
 
